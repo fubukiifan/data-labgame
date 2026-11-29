@@ -14,110 +14,131 @@ st.set_page_config(
 # ====================== СТИЛЬ ======================
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
-html, body, .stApp, [class*="css"] { font-family: 'Nunito', sans-serif; }
-.stApp {
-    background: linear-gradient(160deg, #fff7ef 0%, #f6f1ff 55%, #e9f7f5 100%);
-    color: #2d2a4a;
+:root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #1c232d; --line: #3d4650;
+    --text: #f0f6fc; --muted: #b1bac4;
+    --blue: #79c0ff; --green: #56d364; --orange: #ffa657; --purple: #d2a8ff; --red: #ff7b72;
 }
+html, body, .stApp { font-family: 'Inter', sans-serif; }
+.stApp { background: var(--bg); color: var(--text); }
 header[data-testid="stHeader"] { background: transparent; }
 #MainMenu, footer { visibility: hidden; }
-.block-container { max-width: 760px; padding-top: 1.6rem; padding-bottom: 3rem; }
+.block-container { max-width: 780px; padding-top: 1.4rem; padding-bottom: 3rem; }
 
-h1, h2, h3, p, li, label, span, div { color: #2d2a4a; }
+.stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp li, .stApp label,
+.stApp [data-testid="stMarkdownContainer"] { color: var(--text); }
+.stApp h2, .stApp h3 { font-family: 'JetBrains Mono', monospace; font-weight: 800; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--muted) !important; }
 
-@keyframes fadeUp {
-    from { opacity: 0; transform: translateY(14px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
+/* ---- окно редактора (шапка) ---- */
 .hero {
-    background: linear-gradient(135deg, #7c6cf0 0%, #9b8cff 50%, #ff9f7f 120%);
-    border-radius: 26px; padding: 30px 28px; margin-bottom: 18px;
-    box-shadow: 0 14px 34px rgba(124,108,240,.28);
-    animation: fadeUp .6s ease both;
+    background: #010409; border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; margin-bottom: 16px; animation: fadeUp .5s ease both;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45);
 }
-.hero, .hero * { color: #ffffff !important; }
-.hero .pill {
-    display: inline-block; background: rgba(255,255,255,.22);
-    border-radius: 99px; padding: 5px 14px; font-size: 13px; font-weight: 700;
-    margin: 0 6px 6px 0;
+.winbar { background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 14px; display: flex; align-items: center; gap: 7px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.dot.r { background: #ff5f56; } .dot.y { background: #ffbd2e; } .dot.g { background: #27c93f; }
+.fname { margin-left: 10px; font: 600 13px 'JetBrains Mono', monospace; color: var(--muted); }
+.hero-body { padding: 22px 24px 20px; }
+.hero-body .cmd { font: 500 14px 'JetBrains Mono', monospace; color: var(--green); margin-bottom: 8px; }
+.hero-body h1 { font: 800 clamp(26px, 5.5vw, 42px)/1.15 'JetBrains Mono', monospace; color: var(--text); margin: 0 0 10px; }
+.hero-body h1 .acc { color: var(--orange); }
+.hero-body p { font-size: 16px; line-height: 1.6; color: var(--muted); margin: 0 0 14px; }
+.pill {
+    display: inline-block; border: 1px solid var(--blue); color: var(--blue);
+    border-radius: 6px; padding: 3px 10px; margin: 0 6px 6px 0;
+    font: 600 12px 'JetBrains Mono', monospace;
 }
-.hero h1 { font-size: clamp(28px, 6vw, 44px); font-weight: 900; margin: 10px 0 8px; line-height: 1.1; }
-.hero p { font-size: 16px; line-height: 1.55; opacity: .95; margin: 0 0 12px; }
 
+/* ---- карточки ---- */
 .card {
-    background: #ffffff; border-radius: 22px; padding: 22px 24px; margin: 12px 0;
-    border: 1px solid #ece7fb; box-shadow: 0 8px 24px rgba(80,60,160,.08);
-    animation: fadeUp .5s ease both;
+    background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--blue);
+    border-radius: 12px; padding: 18px 20px; margin: 12px 0; animation: fadeUp .4s ease both;
 }
-.card h3, .card h2 { margin: 4px 0 8px; font-weight: 800; }
-.card p { line-height: 1.6; margin: 0 0 6px; }
+.card h2, .card h3 { margin: 8px 0 8px; font-size: 22px; color: var(--text); }
+.card p { line-height: 1.65; margin: 0 0 6px; color: var(--text); }
 .badge {
-    display: inline-block; border-radius: 99px; padding: 4px 13px; margin-right: 6px;
-    font-size: 12px; font-weight: 800; letter-spacing: .3px;
-    background: #efeaff; color: #5b49d6 !important;
+    display: inline-block; border-radius: 6px; padding: 3px 10px; margin: 0 6px 4px 0;
+    font: 700 12px 'JetBrains Mono', monospace;
+    background: #0c2d6b; color: #cfe5ff; border: 1px solid #388bfd;
 }
-.badge.warm { background: #ffece4; color: #d4582d !important; }
-.muted { color: #7b7897 !important; font-size: 14px; }
+.badge.warm { background: #5a2e0a; color: #ffe0c2; border-color: #db6d28; }
+.muted { color: var(--muted) !important; font-size: 14px; }
+.q-text { font: 700 19px/1.4 'Inter', sans-serif; color: var(--text); margin: 16px 0 6px; }
+.q-text::before { content: "> "; color: var(--green); font-family: 'JetBrains Mono', monospace; }
 
-.q-text { font-size: 19px; font-weight: 800; margin: 14px 0 4px; }
+/* ---- результат ответа ---- */
+.fb { border-radius: 10px; padding: 14px 16px; margin: 10px 0; font-size: 16px; line-height: 1.55; border: 1px solid; animation: fadeUp .3s ease both; }
+.fb b { font-family: 'JetBrains Mono', monospace; }
+.fb.ok  { background: #0f2d1a; border-color: #2ea043; color: #d6ffe0; }
+.fb.bad { background: #3a1517; border-color: #f85149; color: #ffe1de; }
+.fb.tip { background: #0c2340; border-color: #388bfd; color: #dbeaff; }
 
-/* Кнопки */
+/* ---- кнопки ---- */
 div.stButton > button {
-    width: 100%; min-height: 50px; border-radius: 16px; border: none;
-    background: linear-gradient(90deg, #7c6cf0, #9b6cf0); color: #ffffff;
-    font-weight: 800; font-size: 16px; font-family: 'Nunito', sans-serif;
-    box-shadow: 0 8px 18px rgba(124,108,240,.28);
-    transition: transform .15s ease, box-shadow .15s ease;
+    width: 100%; min-height: 50px; border-radius: 10px; border: 1px solid #2ea043;
+    background: #238636; color: #ffffff; font: 700 16px 'JetBrains Mono', monospace;
+    transition: transform .12s ease, background .12s ease;
 }
-div.stButton > button p { color: #ffffff !important; font-weight: 800; }
-div.stButton > button:hover {
-    transform: translateY(-2px); box-shadow: 0 12px 24px rgba(124,108,240,.38);
-    color: #ffffff; border: none;
-}
-div.stButton > button:disabled { background: #d9d5ea; box-shadow: none; }
+div.stButton > button p { color: #ffffff !important; font: 700 15px 'JetBrains Mono', monospace; }
+div.stButton > button:hover { background: #2ea043; border-color: #56d364; color: #ffffff; transform: translateY(-1px); }
+div.stButton > button:disabled { background: #30363d; border-color: #484f58; opacity: 1; }
+div.stButton > button:disabled p { color: #9ea7b0 !important; }
 
-/* Варианты ответа */
+/* ---- варианты ответа ---- */
 div[role="radiogroup"] { gap: 8px; }
 div[role="radiogroup"] > label {
-    width: 100%; background: #ffffff; border: 2px solid #e7e2f7; border-radius: 16px;
-    padding: 12px 16px; transition: all .15s ease; cursor: pointer;
+    width: 100%; background: var(--panel); border: 2px solid var(--line); border-radius: 10px;
+    padding: 12px 16px; transition: all .12s ease; cursor: pointer;
 }
-div[role="radiogroup"] > label:hover { border-color: #9b8cff; background: #faf8ff; transform: translateX(3px); }
-div[role="radiogroup"] > label:has(input:checked) { border-color: #7c6cf0; background: #f1eeff; }
-div[role="radiogroup"] p { font-size: 16px; font-weight: 600; }
+div[role="radiogroup"] > label:hover { border-color: var(--blue); background: var(--panel2); }
+div[role="radiogroup"] > label:has(input:checked) { border-color: var(--green); background: #12261a; }
+div[role="radiogroup"] p { color: var(--text) !important; font: 500 15px/1.45 'JetBrains Mono', monospace; }
 
-/* Поле ввода */
-div[data-baseweb="input"] { border-radius: 14px; background: #ffffff; }
-div[data-baseweb="input"] input { color: #2d2a4a; font-weight: 600; }
+/* ---- поля ---- */
+.stTextInput label p { color: var(--text) !important; font-weight: 600; }
+div[data-baseweb="input"], div[data-baseweb="base-input"] { background: #010409 !important; border-radius: 10px; }
+div[data-baseweb="input"] { border: 1px solid var(--line); }
+div[data-baseweb="input"] input { color: var(--text) !important; -webkit-text-fill-color: var(--text); font-family: 'JetBrains Mono', monospace; background: #010409; }
+div[data-baseweb="input"] input::placeholder { color: #8b949e; -webkit-text-fill-color: #8b949e; }
 
-/* Метрики */
-[data-testid="stMetric"] {
-    background: #ffffff; border: 1px solid #ece7fb; border-radius: 18px;
-    padding: 14px 16px; box-shadow: 0 6px 16px rgba(80,60,160,.07);
-}
-[data-testid="stMetricLabel"] p { color: #7b7897 !important; font-weight: 700; }
-[data-testid="stMetricValue"] { color: #2d2a4a; font-weight: 900; }
+/* ---- метрики ---- */
+[data-testid="stMetric"] { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p { color: var(--muted) !important; font-weight: 600; }
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] div { color: var(--text) !important; font-family: 'JetBrains Mono', monospace; font-weight: 800; }
 
-.stProgress > div > div > div > div { background: linear-gradient(90deg, #7c6cf0, #ff9f7f); }
-div[data-testid="stAlert"] { border-radius: 16px; }
-div[data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; }
-pre, code { font-size: 14px !important; }
+/* ---- прогресс, expander, код ---- */
+.stProgress p { color: var(--muted) !important; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+.stProgress > div > div > div > div { background: linear-gradient(90deg, #58a6ff, #56d364); }
+[data-testid="stExpander"] { background: var(--panel); border: 1px solid var(--line) !important; border-radius: 12px; }
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary p, [data-testid="stExpander"] summary span { color: var(--text) !important; font-weight: 700; }
+[data-testid="stExpander"] summary svg { fill: var(--text); color: var(--text); }
+[data-testid="stCode"], [data-testid="stCode"] pre { background: #010409 !important; border-radius: 10px; }
+[data-testid="stCode"] { border: 1px solid var(--line); }
+[data-testid="stCode"] code { font-family: 'JetBrains Mono', monospace !important; font-size: 14px !important; }
+div[data-testid="stAlert"] { border-radius: 10px; }
+div[data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+[data-testid="stTable"] table { color: var(--text); }
+[data-testid="stTable"] th, [data-testid="stTable"] td { color: var(--text) !important; border-color: var(--line) !important; }
 
 .img-demo {
-    background: #f6f3ff; border-radius: 16px; padding: 18px; text-align: center;
-    border: 2px dashed #c9bfff; font-weight: 800; font-size: 18px;
+    background: var(--panel2); border: 2px dashed var(--line); border-radius: 10px;
+    padding: 18px; text-align: center; font: 700 18px 'JetBrains Mono', monospace; color: var(--text);
 }
 
 @media (max-width: 640px) {
-    .block-container { padding-left: .9rem; padding-right: .9rem; padding-top: 1rem; }
-    .hero { padding: 22px 18px; border-radius: 20px; }
-    .hero p { font-size: 15px; }
-    .card { padding: 16px 16px; border-radius: 18px; }
+    .block-container { padding-left: .8rem; padding-right: .8rem; padding-top: .8rem; }
+    .hero-body { padding: 16px 16px 14px; }
+    .hero-body p { font-size: 15px; }
+    .card { padding: 14px 15px; }
     .q-text { font-size: 17px; }
     div[role="radiogroup"] > label { padding: 11px 12px; }
+    div[role="radiogroup"] p { font-size: 14px; }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -365,10 +386,14 @@ def reset_game():
 # ====================== ЗАГОЛОВОК ======================
 st.markdown("""
 <div class="hero">
-<span class="pill">📊 DATA LAB</span><span class="pill">🎯 {n} миссий</span><span class="pill">🐍 Python × Streamlit</span>
-<h1>Спаси систему ✨</h1>
-<p>В аналитическом центре сбой: таблицы, графики и уведомления перестали отображаться.
-Выбирай правильные функции Streamlit и возвращай систему к жизни!</p>
+<div class="winbar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">app.py</span></div>
+<div class="hero-body">
+<div class="cmd">$ streamlit run app.py</div>
+<h1>DATA LAB <span class="acc">//</span> Спаси систему</h1>
+<p>Сбой в аналитическом центре: таблицы, графики и уведомления не отображаются.
+Выбирай правильные функции Streamlit и восстанавливай модули один за другим.</p>
+<span class="pill">{n} миссий</span><span class="pill">python</span><span class="pill">streamlit</span><span class="pill">pandas</span>
+</div>
 </div>
 """.replace("{n}", str(TOTAL)), unsafe_allow_html=True)
 
@@ -377,15 +402,15 @@ st.markdown("""
 if not st.session_state.started:
     st.markdown("""
 <div class="card">
-<span class="badge">Как играть</span>
+<span class="badge">README.md</span>
 <h3>Твоя задача</h3>
 <p>Пройди все миссии — в каждой нужно выбрать функцию Streamlit или правильно понять пример кода.
 После ответа ты увидишь объяснение, пример и результат на экране.</p>
 <p class="muted">Каждый участник играет самостоятельно: вводит имя, отвечает на вопросы и получает личный результат.</p>
 </div>
 """, unsafe_allow_html=True)
-    name = st.text_input("Как тебя зовут?", key="name_input", placeholder="Введите имя участника", max_chars=40)
-    if st.button("▶ Начать игру", disabled=not name.strip()):
+    name = st.text_input("Имя участника", key="name_input", placeholder="Введите имя участника", max_chars=40)
+    if st.button("▶ run()", disabled=not name.strip()):
         start_game(name)
         st.rerun()
     if not name.strip():
@@ -407,7 +432,7 @@ if st.session_state.finished:
     else:
         title, text, emoji = "Система частично восстановлена", "Стоит ещё раз посмотреть презентацию и попробовать снова.", "💪"
 
-    st.markdown(f'<div class="card"><span class="badge warm">Итоговый отчёт</span>'
+    st.markdown(f'<div class="card"><span class="badge warm">final_report.log</span>'
                 f'<h2>{emoji} {title}</h2><p>{text}</p></div>', unsafe_allow_html=True)
 
     c1, c2 = st.columns(2)
@@ -432,7 +457,7 @@ if st.session_state.finished:
     })
     st.dataframe(report, hide_index=True)
 
-    st.markdown("### 🏅 Таблица участников")
+    st.markdown("### 🏅 leaderboard")
     board = pd.DataFrame(get_leaderboard()).sort_values(["Баллы", "Участник"], ascending=[False, True])
     st.dataframe(board, hide_index=True)
 
@@ -452,7 +477,7 @@ m1.metric("Игрок", st.session_state.player)
 m2.metric("Правильных ответов", st.session_state.score)
 
 st.markdown(
-    f'<div class="card"><span class="badge">Миссия {idx + 1} / {TOTAL}</span>'
+    f'<div class="card"><span class="badge">mission_{idx + 1:02d} / {TOTAL:02d}</span>'
     f'<span class="badge warm">{html.escape(q["type"])}</span>'
     f'<h3>{html.escape(q["name"])}</h3><p>{html.escape(q["story"])}</p></div>',
     unsafe_allow_html=True,
@@ -465,7 +490,7 @@ st.markdown(f'<div class="q-text">{html.escape(q["question"])}</div>', unsafe_al
 if idx not in st.session_state.answers:
     choice = st.radio("Выбери ответ:", st.session_state.options[idx], index=None,
                       key=f"choice_{idx}", label_visibility="collapsed")
-    if st.button("Подтвердить ответ", disabled=choice is None):
+    if st.button("submit_answer()", disabled=choice is None):
         ok = choice == q["correct"]
         st.session_state.answers[idx] = {"answer": choice, "correct": ok}
         if ok:
@@ -474,10 +499,10 @@ if idx not in st.session_state.answers:
 else:
     res = st.session_state.answers[idx]
     if res["correct"]:
-        st.success("🎉 Модуль восстановлен! Правильный ответ.")
+        st.markdown('<div class="fb ok"><b>✔ PASSED</b> — модуль восстановлен, ответ верный.</div>', unsafe_allow_html=True)
     else:
-        st.error(f"Не совсем. Правильный ответ: {q['correct']}")
-    st.info(f"💡 {q['why']}")
+        st.markdown(f'<div class="fb bad"><b>✖ FAILED</b> — правильный ответ: <b>{html.escape(q["correct"])}</b></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="fb tip"><b>// Почему:</b> {html.escape(q["why"])}</div>', unsafe_allow_html=True)
 
     example_code, demo = FUNCS[q["fn"]]
     with st.expander("👀 Пример из презентации и результат", expanded=True):
@@ -486,7 +511,7 @@ else:
         demo()
 
     last = idx == TOTAL - 1
-    if st.button("🏁 Завершить восстановление" if last else "Следующая миссия →"):
+    if st.button("🏁 finish()" if last else "next_mission() →"):
         if last:
             st.session_state.finished = True
         else:
