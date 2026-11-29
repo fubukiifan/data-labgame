@@ -120,13 +120,20 @@ def reset_game():
 if "leaderboard" not in st.session_state:
     st.session_state.leaderboard = []
 
-if "started" not in st.session_state:
-    st.session_state.started = False
-    st.session_state.mission = 0
-    st.session_state.score = 0
-    st.session_state.answers = {}
-    st.session_state.finished = False
-    st.session_state.player = ""
+defaults = {
+    "started": False,
+    "mission": 0,
+    "score": 0,
+    "answers": {},
+    "finished": False,
+    "player": "",
+    "result_saved": False,
+    "leaderboard": []
+}
+
+for key, value in defaults.items():
+    if key not in st.session_state:
+        st.session_state[key] = value
 
 # ---------- HEADER ----------
 st.markdown("""
