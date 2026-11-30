@@ -381,4 +381,4 @@ def screen_module():
 def screen_win():
     st.balloons()
     st.markdown(
-        f'<div class="box">╔══════
+        '<div class="box">SYSTEM R
