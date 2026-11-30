@@ -107,6 +107,10 @@ div.stButton > button:active { transform:translateY(3px); box-shadow:0 1px 0 #06
 div.stButton > button p { color:var(--text) !important; font:800 16px 'JetBrains Mono',monospace; }
 div.stButton > button:hover { background:#12304a; border-color:var(--green); transform:translateY(-1px); }
 div.stButton > button[kind="primary"] { background:linear-gradient(180deg,#19c35e,#0b6b34); border-color:var(--green); box-shadow:0 4px 0 #05361a, 0 0 18px rgba(57,255,136,.45); }
+div.stButton > button {
+    width: 100% !important;
+    min-width: 0 !important;
+}
 [data-testid="stMetric"] { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
 [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p { color:var(--muted) !important; }
 [data-testid="stMetricValue"], [data-testid="stMetricValue"] div { color:var(--text) !important; font-family:'JetBrains Mono',monospace; font-weight:800; }
