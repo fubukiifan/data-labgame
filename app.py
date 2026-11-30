@@ -4,519 +4,381 @@ import random
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(
-    page_title="DATA LAB — Спаси систему",
-    page_icon="📊",
-    layout="centered",
-    initial_sidebar_state="collapsed",
-)
+st.set_page_config(page_title="DATA RACE — Спаси систему", page_icon="🏎️",
+                   layout="centered", initial_sidebar_state="collapsed")
 
 # ====================== СТИЛЬ ======================
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;600;700&display=swap');
+:root { --bg:#070b14; --panel:#101826; --line:#2a3a52; --text:#eaf2ff; --muted:#9fb0c8;
+        --cyan:#22e6ff; --pink:#ff3df2; --green:#39ff88; --red:#ff4d5e; --yellow:#ffd23f; }
+html, body, .stApp { font-family:'Inter',sans-serif; }
+.stApp { background: radial-gradient(circle at 50% -10%, #14234a 0%, var(--bg) 55%); color:var(--text); }
+header[data-testid="stHeader"] { background:transparent; }
+#MainMenu, footer { visibility:hidden; }
+.block-container { max-width:720px; padding-top:1rem; padding-bottom:3rem; }
+.stApp h1,.stApp h2,.stApp h3,.stApp p,.stApp li,.stApp label,.stApp [data-testid="stMarkdownContainer"] { color:var(--text); }
+[data-testid="stHorizontalBlock"] { flex-wrap:nowrap !important; gap:.5rem !important; }
+[data-testid="stColumn"] { min-width:0 !important; flex:1 1 0 !important; }
+@keyframes fadeUp { from {opacity:0; transform:translateY(8px);} to {opacity:1; transform:none;} }
+@keyframes roll { from {background-position:0 0;} to {background-position:0 40px;} }
+@keyframes slide { from {left:var(--from);} to {left:var(--to);} }
+@keyframes drive { from {transform:translate(-50%,0);} to {transform:translate(-50%,-235px);} }
+@keyframes hit { 0%{transform:translate(-50%,0);} 60%{transform:translate(-50%,-165px);}
+  70%{transform:translate(-44%,-165px);} 80%{transform:translate(-56%,-165px);} 100%{transform:translate(-50%,-165px);} }
+@keyframes flash { from {opacity:.55;} to {opacity:0;} }
+@keyframes glow { 0%,100% {box-shadow:0 0 10px var(--cyan);} 50% {box-shadow:0 0 22px var(--cyan);} }
 
-:root {
-    --bg: #0d1117; --panel: #161b22; --panel2: #1c232d; --line: #3d4650;
-    --text: #f0f6fc; --muted: #b1bac4;
-    --blue: #79c0ff; --green: #56d364; --orange: #ffa657; --purple: #d2a8ff; --red: #ff7b72;
-}
-html, body, .stApp { font-family: 'Inter', sans-serif; }
-.stApp { background: var(--bg); color: var(--text); }
-header[data-testid="stHeader"] { background: transparent; }
-#MainMenu, footer { visibility: hidden; }
-.block-container { max-width: 780px; padding-top: 1.4rem; padding-bottom: 3rem; }
+.hud { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;
+  background:var(--panel); border:1px solid var(--cyan); border-radius:12px; padding:9px 14px;
+  font:700 13px 'JetBrains Mono',monospace; box-shadow:0 0 16px rgba(34,230,255,.25); }
+.hud .t { color:var(--cyan); font-size:15px; } .hud .s { color:var(--yellow); }
+.hud .m { color:var(--muted); font-weight:500; }
+.track { position:relative; height:310px; margin:10px 0 6px; overflow:hidden; border-radius:14px;
+  background:linear-gradient(#0a0f1d,#111a30); border:2px solid var(--pink); box-shadow:0 0 22px rgba(255,61,242,.35); }
+.track .ln { position:absolute; top:0; bottom:0; width:4px; margin-left:-2px;
+  background:repeating-linear-gradient(to bottom, var(--cyan) 0 20px, transparent 20px 40px);
+  animation:roll .5s linear infinite; opacity:.7; }
+.track.stop .ln { animation-play-state:paused; }
+.gates { position:absolute; top:0; left:0; right:0; display:flex; height:92px; }
+.gate { flex:1; margin:6px 5px; border-radius:10px; padding:4px; text-align:center; display:flex; flex-direction:column;
+  justify-content:center; align-items:center; background:rgba(16,24,38,.92); border:2px solid var(--cyan);
+  font:600 12px/1.25 'JetBrains Mono',monospace; word-break:break-word; animation:glow 1.8s infinite; }
+.gate b { font-size:20px; color:var(--yellow); }
+.gate.good { border-color:var(--green); background:rgba(20,80,45,.9); animation:none; }
+.gate.bad { border-color:var(--red); background:rgba(90,20,30,.9); animation:none; }
+.gate.dim { border-color:#44506a; opacity:.6; animation:none; }
+.car { position:absolute; bottom:10px; width:60px; text-align:center; font-size:42px; line-height:1;
+  transform:translateX(-50%); left:var(--to); }
+.car span { display:inline-block; transform:rotate(90deg); filter:drop-shadow(0 0 8px var(--cyan)); }
+.car.move { animation:slide .35s ease; }
+.car.ok { animation:drive 1s ease-in forwards; }
+.car.bad { animation:hit .9s ease-in forwards; }
+.flash { position:absolute; inset:0; pointer-events:none; animation:flash 1.1s ease forwards; }
+.flash.g { background:var(--green); } .flash.r { background:var(--red); }
+.prog { position:relative; height:12px; background:#1a2440; border-radius:8px; margin:4px 0 10px; }
+.prog > div { height:100%; border-radius:8px; background:linear-gradient(90deg,var(--cyan),var(--green)); transition:width .4s; }
+.prog span { position:absolute; right:-2px; top:-9px; font-size:18px; }
 
-.stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp li, .stApp label,
-.stApp [data-testid="stMarkdownContainer"] { color: var(--text); }
-.stApp h2, .stApp h3 { font-family: 'JetBrains Mono', monospace; font-weight: 800; }
-[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--muted) !important; }
+.card { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--pink);
+  border-radius:12px; padding:14px 18px; margin:8px 0; animation:fadeUp .4s ease both; }
+.card p { line-height:1.6; margin:0 0 6px; }
+.tag { display:inline-block; font:700 12px 'JetBrains Mono',monospace; color:var(--cyan);
+  border:1px solid var(--cyan); border-radius:6px; padding:2px 9px; margin-bottom:6px; }
+.q { font:700 18px/1.4 'Inter',sans-serif; margin:4px 0; }
+.q::before { content:"> "; color:var(--green); font-family:'JetBrains Mono',monospace; }
+.fb { border-radius:10px; padding:12px 15px; margin:8px 0; border:1px solid; line-height:1.55; animation:fadeUp .3s ease both; }
+.fb.ok { background:#0e2b1b; border-color:#2ea043; color:#d6ffe0; }
+.fb.no { background:#3a1517; border-color:#f85149; color:#ffe1de; }
+.big { text-align:center; font:800 clamp(24px,6vw,38px)/1.2 'JetBrains Mono',monospace; color:var(--green);
+  text-shadow:0 0 18px rgba(57,255,136,.6); margin:14px 0 4px; animation:fadeUp .5s ease both; }
+.big.red { color:var(--red); text-shadow:0 0 18px rgba(255,77,94,.6); }
+.box { border:3px double var(--green); border-radius:14px; padding:18px; text-align:center;
+  font:700 18px/1.8 'JetBrains Mono',monospace; background:rgba(10,30,20,.7); margin:10px 0; }
+.box.red { border-color:var(--red); background:rgba(40,10,14,.7); }
 
-@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-
-/* ---- окно редактора (шапка) ---- */
-.hero {
-    background: #010409; border: 1px solid var(--line); border-radius: 14px;
-    overflow: hidden; margin-bottom: 16px; animation: fadeUp .5s ease both;
-    box-shadow: 0 10px 30px rgba(0,0,0,.45);
-}
-.winbar { background: var(--panel); border-bottom: 1px solid var(--line); padding: 10px 14px; display: flex; align-items: center; gap: 7px; }
-.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-.dot.r { background: #ff5f56; } .dot.y { background: #ffbd2e; } .dot.g { background: #27c93f; }
-.fname { margin-left: 10px; font: 600 13px 'JetBrains Mono', monospace; color: var(--muted); }
-.hero-body { padding: 22px 24px 20px; }
-.hero-body .cmd { font: 500 14px 'JetBrains Mono', monospace; color: var(--green); margin-bottom: 8px; }
-.hero-body h1 { font: 800 clamp(26px, 5.5vw, 42px)/1.15 'JetBrains Mono', monospace; color: var(--text); margin: 0 0 10px; }
-.hero-body h1 .acc { color: var(--orange); }
-.hero-body p { font-size: 16px; line-height: 1.6; color: var(--muted); margin: 0 0 14px; }
-.pill {
-    display: inline-block; border: 1px solid var(--blue); color: var(--blue);
-    border-radius: 6px; padding: 3px 10px; margin: 0 6px 6px 0;
-    font: 600 12px 'JetBrains Mono', monospace;
-}
-
-/* ---- карточки ---- */
-.card {
-    background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--blue);
-    border-radius: 12px; padding: 18px 20px; margin: 12px 0; animation: fadeUp .4s ease both;
-}
-.card h2, .card h3 { margin: 8px 0 8px; font-size: 22px; color: var(--text); }
-.card p { line-height: 1.65; margin: 0 0 6px; color: var(--text); }
-.badge {
-    display: inline-block; border-radius: 6px; padding: 3px 10px; margin: 0 6px 4px 0;
-    font: 700 12px 'JetBrains Mono', monospace;
-    background: #0c2d6b; color: #cfe5ff; border: 1px solid #388bfd;
-}
-.badge.warm { background: #5a2e0a; color: #ffe0c2; border-color: #db6d28; }
-.muted { color: var(--muted) !important; font-size: 14px; }
-.q-text { font: 700 19px/1.4 'Inter', sans-serif; color: var(--text); margin: 16px 0 6px; }
-.q-text::before { content: "> "; color: var(--green); font-family: 'JetBrains Mono', monospace; }
-
-/* ---- результат ответа ---- */
-.fb { border-radius: 10px; padding: 14px 16px; margin: 10px 0; font-size: 16px; line-height: 1.55; border: 1px solid; animation: fadeUp .3s ease both; }
-.fb b { font-family: 'JetBrains Mono', monospace; }
-.fb.ok  { background: #0f2d1a; border-color: #2ea043; color: #d6ffe0; }
-.fb.bad { background: #3a1517; border-color: #f85149; color: #ffe1de; }
-.fb.tip { background: #0c2340; border-color: #388bfd; color: #dbeaff; }
-
-/* ---- кнопки ---- */
-div.stButton > button {
-    width: 100%; min-height: 50px; border-radius: 10px; border: 1px solid #2ea043;
-    background: #238636; color: #ffffff; font: 700 16px 'JetBrains Mono', monospace;
-    transition: transform .12s ease, background .12s ease;
-}
-div.stButton > button p { color: #ffffff !important; font: 700 15px 'JetBrains Mono', monospace; }
-div.stButton > button:hover { background: #2ea043; border-color: #56d364; color: #ffffff; transform: translateY(-1px); }
-div.stButton > button:disabled { background: #30363d; border-color: #484f58; opacity: 1; }
-div.stButton > button:disabled p { color: #9ea7b0 !important; }
-
-/* ---- варианты ответа ---- */
-div[role="radiogroup"] { gap: 8px; }
-div[role="radiogroup"] > label {
-    width: 100%; background: var(--panel); border: 2px solid var(--line); border-radius: 10px;
-    padding: 12px 16px; transition: all .12s ease; cursor: pointer;
-}
-div[role="radiogroup"] > label:hover { border-color: var(--blue); background: var(--panel2); }
-div[role="radiogroup"] > label:has(input:checked) { border-color: var(--green); background: #12261a; }
-div[role="radiogroup"] p { color: var(--text) !important; font: 500 15px/1.45 'JetBrains Mono', monospace; }
-
-/* ---- поля ---- */
-.stTextInput label p { color: var(--text) !important; font-weight: 600; }
-div[data-baseweb="input"], div[data-baseweb="base-input"] { background: #010409 !important; border-radius: 10px; }
-div[data-baseweb="input"] { border: 1px solid var(--line); }
-div[data-baseweb="input"] input { color: var(--text) !important; -webkit-text-fill-color: var(--text); font-family: 'JetBrains Mono', monospace; background: #010409; }
-div[data-baseweb="input"] input::placeholder { color: #8b949e; -webkit-text-fill-color: #8b949e; }
-
-/* ---- метрики ---- */
-[data-testid="stMetric"] { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
-[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p { color: var(--muted) !important; font-weight: 600; }
-[data-testid="stMetricValue"], [data-testid="stMetricValue"] div { color: var(--text) !important; font-family: 'JetBrains Mono', monospace; font-weight: 800; }
-
-/* ---- прогресс, expander, код ---- */
-.stProgress p { color: var(--muted) !important; font-family: 'JetBrains Mono', monospace; font-size: 13px; }
-.stProgress > div > div > div > div { background: linear-gradient(90deg, #58a6ff, #56d364); }
-[data-testid="stExpander"] { background: var(--panel); border: 1px solid var(--line) !important; border-radius: 12px; }
-[data-testid="stExpander"] summary, [data-testid="stExpander"] summary p, [data-testid="stExpander"] summary span { color: var(--text) !important; font-weight: 700; }
-[data-testid="stExpander"] summary svg { fill: var(--text); color: var(--text); }
-[data-testid="stCode"], [data-testid="stCode"] pre { background: #010409 !important; border-radius: 10px; }
-[data-testid="stCode"] { border: 1px solid var(--line); }
-[data-testid="stCode"] code { font-family: 'JetBrains Mono', monospace !important; font-size: 14px !important; }
-div[data-testid="stAlert"] { border-radius: 10px; }
-div[data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-[data-testid="stTable"] table { color: var(--text); }
-[data-testid="stTable"] th, [data-testid="stTable"] td { color: var(--text) !important; border-color: var(--line) !important; }
-
-.img-demo {
-    background: var(--panel2); border: 2px dashed var(--line); border-radius: 10px;
-    padding: 18px; text-align: center; font: 700 18px 'JetBrains Mono', monospace; color: var(--text);
-}
-
-@media (max-width: 640px) {
-    .block-container { padding-left: .8rem; padding-right: .8rem; padding-top: .8rem; }
-    .hero-body { padding: 16px 16px 14px; }
-    .hero-body p { font-size: 15px; }
-    .card { padding: 14px 15px; }
-    .q-text { font-size: 17px; }
-    div[role="radiogroup"] > label { padding: 11px 12px; }
-    div[role="radiogroup"] p { font-size: 14px; }
+div.stButton > button { width:100%; min-height:52px; border-radius:12px; border:2px solid var(--cyan);
+  background:#0b1424; color:var(--text); font:800 18px 'JetBrains Mono',monospace; transition:all .12s; }
+div.stButton > button p { color:var(--text) !important; font:800 16px 'JetBrains Mono',monospace; }
+div.stButton > button:hover { background:#12304a; border-color:var(--green); transform:translateY(-1px); }
+div.stButton > button[kind="primary"] { background:#0f7a3c; border-color:var(--green); }
+[data-testid="stMetric"] { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p { color:var(--muted) !important; }
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] div { color:var(--text) !important; font-family:'JetBrains Mono',monospace; font-weight:800; }
+[data-testid="stCode"], [data-testid="stCode"] pre { background:#010409 !important; border-radius:10px; }
+[data-testid="stTable"] th, [data-testid="stTable"] td { color:var(--text) !important; border-color:var(--line) !important; }
+@media (max-width:640px) {
+  .block-container { padding-left:.7rem; padding-right:.7rem; }
+  .track { height:290px; } .gate { font-size:11px; margin:6px 3px; } .hud { font-size:12px; padding:8px 10px; }
+  .q { font-size:16px; }
+  @keyframes drive { from {transform:translate(-50%,0);} to {transform:translate(-50%,-215px);} }
 }
 </style>
 """, unsafe_allow_html=True)
 
-
-# ====================== ДАННЫЕ ИГРЫ ======================
-@st.cache_resource
-def get_leaderboard():
-    """Общая таблица результатов (живёт, пока запущен сервер)."""
-    return []
-
-
-def demo_dataframe():
-    df = pd.DataFrame({"Аты": ["Айбек", "Алия", "Данияр"], "Баға": [95, 88, 76]})
-    st.dataframe(df, hide_index=True)
-
-
-def demo_table():
-    df = pd.DataFrame({"Аты": ["Айбек", "Алия", "Данияр"], "Баға": [95, 88, 76]}).set_index("Аты")
-    st.table(df)
-
-
-def demo_metric():
-    c1, c2 = st.columns(2)
-    c1.metric("Дәлдік", "95%")
-    c2.metric("Сатылым", "1 250 000 ₸", "+12%")
-
-
-def _months():
-    return pd.DataFrame({"Ай": ["Қаңтар", "Ақпан", "Наурыз"], "Сатылым": [100, 150, 200]}).set_index("Ай")
-
-
-def demo_line():
-    st.line_chart(_months())
-
-
-def demo_bar():
-    st.bar_chart(_months())
-
-
-def demo_image():
-    st.markdown('<div class="img-demo">🖼️ photo.png<br><span class="muted">Өнім суреті</span></div>',
-                unsafe_allow_html=True)
-
-
-def demo_success():
-    st.success("Деректер сәтті жүктелді!")
-
-
-def demo_warning():
-    st.warning("Файл таңдалмаған.")
-
-
-def demo_error():
-    st.error("Деректерді жүктеу кезінде қате пайда болды.")
-
-
-# Для каждой функции: пример кода из презентации + живая демонстрация
-FUNCS = {
-    "dataframe": ('import pandas as pd\n\ndf = pd.DataFrame({\n    "Аты": ["Айбек", "Алия", "Данияр"],\n    "Баға": [95, 88, 76]\n})\nst.dataframe(df)', demo_dataframe),
-    "table": ('st.dataframe(df)  # интерактивті\nst.table(df)      # статикалық', demo_table),
-    "metric": ('st.metric("Дәлдік", "95%")\nst.metric("Сатылым", "1 250 000 ₸", "+12%")', demo_metric),
-    "line": ('st.line_chart(data.set_index("Ай"))', demo_line),
-    "bar": ('st.bar_chart(data.set_index("Ай"))', demo_bar),
-    "image": ('st.image("photo.png", caption="Өнім суреті")', demo_image),
-    "success": ('st.success("Деректер сәтті жүктелді!")', demo_success),
-    "warning": ('st.warning("Файл таңдалмаған.")', demo_warning),
-    "error": ('st.error("Деректерді жүктеу кезінде қате пайда болды.")', demo_error),
-}
-
-QUESTIONS = [
-    {
-        "type": "Выбор функции", "name": "Пропавшие данные", "fn": "dataframe",
-        "story": "Архив студентов повреждён. Данные восстановлены, но оператору нужно самому сортировать столбцы и искать записи.",
-        "question": "Какая функция покажет интерактивную таблицу?",
-        "options": ["st.dataframe()", "st.table()", "st.metric()"],
-        "correct": "st.dataframe()",
-        "why": "st.dataframe() показывает DataFrame как интерактивную таблицу: можно сортировать столбцы, искать и увеличивать её.",
-    },
-    {
-        "type": "Ситуация из практики", "name": "Итоговый отчёт", "fn": "table",
-        "story": "Нужно вывести короткую итоговую таблицу в отчёте. Все строки должны быть видны сразу, а результат — зафиксирован.",
-        "question": "Какую функцию лучше выбрать?",
-        "options": ["st.line_chart()", "st.table()", "st.image()"],
-        "correct": "st.table()",
-        "why": "st.table() — статическая таблица: всё видно сразу. Она подходит для коротких итоговых таблиц, отчётов и зафиксированных результатов.",
-    },
-    {
-        "type": "Выбор функции", "name": "Главная цифра", "fn": "metric",
-        "story": "Руководителю нужно сразу увидеть точность модели — «Дәлдік: 95%» — крупно и понятно.",
-        "question": "Какая функция показывает главный числовой показатель?",
-        "options": ["st.metric()", "st.warning()", "st.dataframe()"],
-        "correct": "st.metric()",
-        "why": "st.metric() показывает главное число крупно и понятно. Он удобен на Dashboard и страницах аналитики.",
-    },
-    {
-        "type": "Понимание примера", "name": "Зелёная стрелка", "fn": "metric",
-        "story": "В презентации есть такой код:",
-        "code": 'st.metric("Сатылым", "1 250 000 ₸", "+12%")',
-        "question": "Что означает третий аргумент «+12%»?",
-        "options": [
-            "Изменение показателя (delta), положительное значение выводится зелёным",
-            "Подпись под числом",
-            "Название графика",
-        ],
-        "correct": "Изменение показателя (delta), положительное значение выводится зелёным",
-        "why": "Третий аргумент st.metric() — это изменение (delta). Если оно положительное, оно показывается зелёным цветом со стрелкой вверх.",
-    },
-    {
-        "type": "Ситуация из практики", "name": "Динамика продаж", "fn": "line",
-        "story": "Нужно показать, как менялась температура (или продажи) во времени — от января к марту.",
-        "question": "Какая функция лучше всего покажет изменение показателя во времени?",
-        "options": ["st.bar_chart()", "st.line_chart()", "st.image()"],
-        "correct": "st.line_chart()",
-        "why": "st.line_chart() строит линейный график и показывает изменение показателя во времени.",
-    },
-    {
-        "type": "Выбор функции", "name": "Сравнение показателей", "fn": "bar",
-        "story": "Аналитику нужно сравнить показатели по месяцам: какой столбик выше, какой ниже.",
-        "question": "Какая функция строит столбчатые графики для сравнения показателей?",
-        "options": ["st.line_chart()", "st.bar_chart()", "st.success()"],
-        "correct": "st.bar_chart()",
-        "why": "st.bar_chart() — столбчатый (бағандық) график. Он сравнивает показатели между собой.",
-    },
-    {
-        "type": "Понимание примера", "name": "Читаем код графика", "fn": "line",
-        "story": "Фрагмент из презентации:",
-        "code": 'data = pd.DataFrame({\n    "Ай": ["Қаңтар", "Ақпан", "Наурыз"],\n    "Сатылым": [100, 150, 200]\n})\nst.line_chart(data.set_index("Ай"))',
-        "question": "Что покажет этот код?",
-        "options": [
-            "Линейный график роста продаж с января по март",
-            "Таблицу с тремя строками",
-            "Сообщение об ошибке",
-        ],
-        "correct": "Линейный график роста продаж с января по март",
-        "why": "Продажи растут: 100 → 150 → 200. Месяцы выводятся по оси X, а st.line_chart() рисует линию.",
-    },
-    {
-        "type": "Выбор функции", "name": "Картинка в интерфейсе", "fn": "image",
-        "story": "На карточке товара нужно показать фото с подписью «Өнім суреті».",
-        "question": "Какая функция отображает изображение?",
-        "options": ["st.image()", "st.table()", "st.metric()"],
-        "correct": "st.image()",
-        "why": "st.image() выводит изображение. Ему передают путь к файлу или URL, а параметр caption задаёт подпись под картинкой.",
-    },
-    {
-        "type": "Понимание примера", "name": "Подпись к фото", "fn": "image",
-        "story": "Ещё один пример из презентации:",
-        "code": 'st.image("photo.png", caption="Өнім суреті")',
-        "question": "Для чего нужен параметр caption?",
-        "options": ["Задаёт подпись под картинкой", "Задаёт путь к файлу", "Увеличивает картинку"],
-        "correct": "Задаёт подпись под картинкой",
-        "why": "caption — это текст под изображением. Путь к файлу или URL передаётся первым аргументом.",
-    },
-    {
-        "type": "Ситуация из практики", "name": "Всё получилось", "fn": "success",
-        "story": "Пользователь выбрал файл, и данные успешно загрузились.",
-        "question": "Какое сообщение нужно показать?",
-        "options": ["st.error()", "st.success()", "st.warning()"],
-        "correct": "st.success()",
-        "why": "st.success() сообщает об успешно выполненном действии, например: «Деректер сәтті жүктелді!».",
-    },
-    {
-        "type": "Ситуация из практики", "name": "Файл не выбран", "fn": "warning",
-        "story": "Пользователь нажал кнопку загрузки, но не выбрал файл. Нужно предупредить его — это не успех и не критическая ошибка.",
-        "question": "Какое сообщение подойдёт?",
-        "options": ["st.success()", "st.warning()", "st.error()"],
-        "correct": "st.warning()",
-        "why": "st.warning() — предупреждение, когда нужно обратить внимание пользователя, например: «Файл таңдалмаған».",
-    },
-    {
-        "type": "Ситуация из практики", "name": "Сбой загрузки", "fn": "error",
-        "story": "При загрузке данных произошёл сбой, и файл прочитать не удалось.",
-        "question": "Какую функцию выбрать для сообщения об ошибке?",
-        "options": ["st.warning()", "st.success()", "st.error()"],
-        "correct": "st.error()",
-        "why": "st.error() используется, когда произошла ошибка: «Деректерді жүктеу кезінде қате пайда болды».",
-    },
-    {
-        "type": "Понимание примера", "name": "Читаем Dashboard", "fn": "metric",
-        "story": "Фрагмент кода Dashboard из презентации:",
-        "code": 'st.title("Сатылымдар Dashboard")\nst.metric("Жалпы сатылым", "450 000 ₸")\nst.dataframe(df)\nst.line_chart(df.set_index("Ай"))\nst.success("Деректер сәтті жүктелді!")',
-        "question": "Какая строка выводит общую сумму продаж крупным числом?",
-        "options": [
-            'st.metric("Жалпы сатылым", "450 000 ₸")',
-            "st.dataframe(df)",
-            'st.success("Деректер сәтті жүктелді!")',
-        ],
-        "correct": 'st.metric("Жалпы сатылым", "450 000 ₸")',
-        "why": "st.metric() выделяет главное число. st.dataframe() показывает таблицу, а st.success() — сообщение об успехе.",
-    },
-    {
-        "type": "Верный вывод", "name": "Две таблицы", "fn": "table",
-        "story": "Сравним две функции из презентации: st.dataframe(df) и st.table(df).",
-        "question": "Какое утверждение верное?",
-        "options": [
-            "dataframe — интерактивная (сортировка, поиск), table — статическая",
-            "dataframe — статическая, table — интерактивная",
-            "Обе функции строят графики",
-        ],
-        "correct": "dataframe — интерактивная (сортировка, поиск), table — статическая",
-        "why": "st.dataframe() — интерактивная таблица для больших данных, st.table() — статическая таблица для коротких итогов и отчётов.",
-    },
+# ====================== ВОПРОСЫ ======================
+# (вопрос, код или None, правильный ответ, [неправильные], объяснение)
+LEVELS = [
+    ("LEVEL 1 — BASIC", [
+        ("Какая функция создаёт интерактивную таблицу?", None, "st.dataframe()", ["st.table()", "st.metric()"],
+         "st.dataframe() показывает DataFrame как интерактивную таблицу: можно сортировать столбцы и искать."),
+        ("Какая функция выводит статическую таблицу, где все строки видны сразу?", None, "st.table()",
+         ["st.dataframe()", "st.line_chart()"],
+         "st.table() — статическая таблица для коротких итогов и отчётов."),
+        ("Какая функция показывает главный числовой показатель крупно?", None, "st.metric()",
+         ["st.warning()", "st.table()"],
+         "st.metric() выделяет ключевое число и удобен для Dashboard."),
+        ("Какая функция выводит изображение с подписью (caption)?", None, "st.image()",
+         ["st.metric()", "st.table()"],
+         "st.image() принимает путь или URL, а параметр caption задаёт подпись."),
+        ("Данные успешно загружены. Какое сообщение показать?", None, "st.success()",
+         ["st.error()", "st.warning()"],
+         "st.success() сообщает об успешно выполненном действии."),
+        ("Пользователь не выбрал файл. Какое сообщение подойдёт?", None, "st.warning()",
+         ["st.success()", "st.error()"],
+         "st.warning() — предупреждение: это не успех и не критический сбой."),
+        ("При чтении файла произошёл сбой. Какую функцию выбрать?", None, "st.error()",
+         ["st.warning()", "st.success()"],
+         "st.error() используется, когда произошла ошибка."),
+    ]),
+    ("LEVEL 2 — DATA", [
+        ("Что делает data.set_index(\"Ай\") перед st.line_chart()?", None,
+         "Делает столбец «Ай» индексом: он станет осью X",
+         ["Удаляет столбец «Ай» из таблицы", "Сортирует таблицу по алфавиту"],
+         "set_index() превращает столбец в индекс, и график использует его как подписи оси X."),
+        ("Какая функция показывает изменение показателя во времени линией?", None, "st.line_chart()",
+         ["st.metric()", "st.image()"],
+         "st.line_chart() строит линейный график — удобно для динамики."),
+        ("Какая функция строит столбчатый график для сравнения значений?", None, "st.bar_chart()",
+         ["st.warning()", "st.table()"],
+         "st.bar_chart() рисует столбцы: сразу видно, какой выше, а какой ниже."),
+        ("Как создать DataFrame из словаря?", None, 'pd.DataFrame({"a": [1, 2]})',
+         ['st.DataFrame({"a": [1, 2]})', 'pd.table({"a": [1, 2]})'],
+         "DataFrame создаётся через pd.DataFrame(). Ключи словаря становятся названиями столбцов."),
+        ("Что означает третий аргумент в st.metric(\"Сатылым\", \"450 000 ₸\", \"+12%\")?", None,
+         "Изменение показателя (delta): положительное значение зелёное",
+         ["Подпись под числом", "Название графика"],
+         "Третий аргумент — delta. Положительное изменение показывается зелёным со стрелкой вверх."),
+        ("Что вернёт df[\"Баға\"].mean()?", None, "Среднее значение столбца «Баға»",
+         ["Количество строк в таблице", "Первую строку таблицы"],
+         "mean() считает среднее арифметическое значений столбца."),
+    ]),
+    ("LEVEL 3 — FINAL RACE", [
+        ('df = pd.DataFrame({"x": [1, 2, 3]})\nst.write(df["x"].sum())', None, "6",
+         ["3", "[1, 2, 3]"],
+         "sum() складывает значения столбца: 1 + 2 + 3 = 6."),
+        ('df = pd.DataFrame({"Баға": [95, 88, 76]})\nst.metric("Максимум", df["Баға"].max())', None,
+         "Метрика «Максимум» со значением 95",
+         ["Метрика «Максимум» со значением 76", "Таблица из трёх строк"],
+         "max() возвращает наибольшее значение — 95, а st.metric() показывает его крупно."),
+        ('data = pd.DataFrame({\n    "Ай": ["Қаңтар", "Ақпан"],\n    "Сатылым": [100, 150]\n})\nst.line_chart(data.set_index("Ай"))', None,
+         "Линия из двух точек: месяцы по оси X, продажи по оси Y",
+         ["Таблица с двумя строками", "Сообщение об ошибке"],
+         "После set_index(\"Ай\") остаётся один столбец «Сатылым», и line_chart рисует по нему линию."),
+        ('df = pd.DataFrame({"x": [1, 2, 3]})\nif len(df) == 0:\n    st.error("Пусто")\nelse:\n    st.success("Готово")', None,
+         "Зелёное сообщение «Готово»",
+         ["Красное сообщение «Пусто»", "Жёлтое предупреждение"],
+         "В df три строки, len(df) = 3, условие ложно — срабатывает else и st.success()."),
+        ('df = pd.DataFrame({"a": [1, 2], "b": [10, 20]})\ndf["sum"] = df["a"] + df["b"]\nst.dataframe(df)', None,
+         "Таблица с тремя столбцами, в «sum» значения 11 и 22",
+         ["Таблица с двумя столбцами, как была", "Столбец «sum» со значениями 10 и 20"],
+         "Новый столбец «sum» считается построчно: 1 + 10 = 11, 2 + 20 = 22."),
+        ('df = pd.DataFrame({"x": [5, 1, 3]})\nst.table(df.sort_values("x").head(2))', None,
+         "Статическая таблица со значениями 1 и 3",
+         ["Статическая таблица со значениями 5 и 1", "Интерактивная таблица со значениями 1 и 3"],
+         "sort_values() сортирует по возрастанию (1, 3, 5), head(2) берёт два первых, а st.table() — статическая."),
+    ]),
 ]
-TOTAL = len(QUESTIONS)
-POINTS = 10
-
+LEVEL_NAMES = [n for n, _ in LEVELS]
+TOTAL = sum(len(qs) for _, qs in LEVELS)
+LANE_X = ["16.67%", "50%", "83.33%"]
+LETTERS = "ABC"
 
 # ====================== СОСТОЯНИЕ ======================
-DEFAULTS = {
-    "started": False,
-    "finished": False,
-    "player": "",
-    "mission": 0,
-    "score": 0,
-    "answers": {},
-    "options": {},
-    "result_saved": False,
-}
+DEFAULTS = dict(screen="intro", level=0, qi=0, lives=3, score=0, correct=0, wrong=0, streak=0,
+                lane=1, prev_lane=1, answered=False, picked=None, cleared=0, queues=[], per_level=[0, 0, 0])
+ss = st.session_state
 for k, v in DEFAULTS.items():
-    if k not in st.session_state:
-        st.session_state[k] = v
+    if k not in ss:
+        ss[k] = v
 
 
-def start_game(name):
-    rnd = random.Random()
-    st.session_state.options = {i: rnd.sample(q["options"], len(q["options"])) for i, q in enumerate(QUESTIONS)}
-    st.session_state.player = name.strip()
-    st.session_state.mission = 0
-    st.session_state.score = 0
-    st.session_state.answers = {}
-    st.session_state.finished = False
-    st.session_state.result_saved = False
-    st.session_state.started = True
+def build_queues():
+    prev, queues = -1, []
+    for _, qs in LEVELS:
+        lst = []
+        for q, code, good, bad, why in random.sample(qs, len(qs)):
+            if not q.rstrip().endswith("?"):  # вопросы-фрагменты кода
+                code, q = q, "Что покажет этот код?"
+            opts = [good] + bad
+            while True:
+                random.shuffle(opts)
+                if opts.index(good) != prev:  # правильный ответ не стоит под одной буквой подряд
+                    break
+            prev = opts.index(good)
+            lst.append(dict(q=q, code=code, opts=opts, ans=prev, why=why))
+        queues.append(lst)
+    return queues
 
 
-def reset_game():
-    for k in list(st.session_state.keys()):
-        if k.startswith("choice_") or k == "name_input":
-            del st.session_state[k]
+def cur():
+    return ss.queues[ss.level][ss.qi]
+
+
+def start():
     for k, v in DEFAULTS.items():
-        st.session_state[k] = v if not isinstance(v, (dict, list)) else type(v)()
+        ss[k] = list(v) if isinstance(v, list) else v
+    ss.queues = build_queues()
+    ss.screen = "play"
 
 
-# ====================== ЗАГОЛОВОК ======================
-st.markdown("""
-<div class="hero">
-<div class="winbar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="fname">app.py</span></div>
-<div class="hero-body">
-<div class="cmd">$ streamlit run app.py</div>
-<h1>DATA LAB <span class="acc">//</span> Спаси систему</h1>
-<p>Сбой в аналитическом центре: таблицы, графики и уведомления не отображаются.
-Выбирай правильные функции Streamlit и восстанавливай модули один за другим.</p>
-<span class="pill">{n} миссий</span><span class="pill">python</span><span class="pill">streamlit</span><span class="pill">pandas</span>
-</div>
-</div>
-""".replace("{n}", str(TOTAL)), unsafe_allow_html=True)
+def move(d):
+    ss.prev_lane = ss.lane
+    ss.lane = max(0, min(2, ss.lane + d))
 
 
-# ====================== ЭКРАН 1: СТАРТ ======================
-if not st.session_state.started:
-    st.markdown("""
-<div class="card">
-<span class="badge">README.md</span>
-<h3>Твоя задача</h3>
-<p>Пройди все миссии — в каждой нужно выбрать функцию Streamlit или правильно понять пример кода.
-После ответа ты увидишь объяснение, пример и результат на экране.</p>
-<p class="muted">Каждый участник играет самостоятельно: вводит имя, отвечает на вопросы и получает личный результат.</p>
-</div>
-""", unsafe_allow_html=True)
-    name = st.text_input("Имя участника", key="name_input", placeholder="Введите имя участника", max_chars=40)
-    if st.button("▶ run()", disabled=not name.strip()):
-        start_game(name)
-        st.rerun()
-    if not name.strip():
-        st.caption("Введи имя, чтобы начать.")
-    st.stop()
+def center():
+    ss.prev_lane = ss.lane
+    ss.lane = 1
 
 
-# ====================== ЭКРАН 3: ИТОГИ ======================
-if st.session_state.finished:
-    score = st.session_state.score
-    pct = round(score / TOTAL * 100)
-    points = score * POINTS
-    max_points = TOTAL * POINTS
-
-    if pct >= 90:
-        title, text, emoji = "Система полностью восстановлена!", "Отличная работа — ты отлично знаешь компоненты Streamlit.", "🏆"
-    elif pct >= 60:
-        title, text, emoji = "Система работает!", "Хороший результат. Повтори несколько функций, и будет идеально.", "🎉"
+def gas():
+    ss.prev_lane = ss.lane
+    ss.picked = ss.lane
+    ss.answered = True
+    if ss.lane == cur()["ans"]:
+        ss.score += 100
+        ss.correct += 1
+        ss.streak += 1
+        ss.per_level[ss.level] += 1
     else:
-        title, text, emoji = "Система частично восстановлена", "Стоит ещё раз посмотреть презентацию и попробовать снова.", "💪"
-
-    st.markdown(f'<div class="card"><span class="badge warm">final_report.log</span>'
-                f'<h2>{emoji} {title}</h2><p>{text}</p></div>', unsafe_allow_html=True)
-
-    c1, c2 = st.columns(2)
-    c1.metric("Участник", st.session_state.player)
-    c2.metric("Итоговый балл", f"{points} / {max_points}")
-    c3, c4 = st.columns(2)
-    c3.metric("Правильные ответы", f"{score} из {TOTAL}")
-    c4.metric("Результат", f"{pct}%")
-
-    if not st.session_state.result_saved:
-        get_leaderboard().append({"Участник": st.session_state.player, "Правильно": score,
-                                  "Баллы": points, "Результат": f"{pct}%"})
-        st.session_state.result_saved = True
-        if pct >= 90:
-            st.balloons()
-
-    st.markdown("### Твои ответы")
-    report = pd.DataFrame({
-        "Миссия": [q["name"] for q in QUESTIONS],
-        "Твой ответ": [st.session_state.answers.get(i, {}).get("answer", "—") for i in range(TOTAL)],
-        "Итог": ["✅ Верно" if st.session_state.answers.get(i, {}).get("correct") else "❌ Ошибка" for i in range(TOTAL)],
-    })
-    st.dataframe(report, hide_index=True)
-
-    st.markdown("### 🏅 leaderboard")
-    board = pd.DataFrame(get_leaderboard()).sort_values(["Баллы", "Участник"], ascending=[False, True])
-    st.dataframe(board, hide_index=True)
-
-    if st.button("➕ Следующий участник"):
-        reset_game()
-        st.rerun()
-    st.stop()
+        ss.wrong += 1
+        ss.lives -= 1
+        ss.streak = 0
 
 
-# ====================== ЭКРАН 2: МИССИИ ======================
-idx = st.session_state.mission
-q = QUESTIONS[idx]
+def reset_lane():
+    ss.lane = ss.prev_lane = 1
+    ss.answered = False
+    ss.picked = None
 
-st.progress(idx / TOTAL, text=f"Восстановлено миссий: {idx} из {TOTAL}")
-m1, m2 = st.columns(2)
-m1.metric("Игрок", st.session_state.player)
-m2.metric("Правильных ответов", st.session_state.score)
 
-st.markdown(
-    f'<div class="card"><span class="badge">mission_{idx + 1:02d} / {TOTAL:02d}</span>'
-    f'<span class="badge warm">{html.escape(q["type"])}</span>'
-    f'<h3>{html.escape(q["name"])}</h3><p>{html.escape(q["story"])}</p></div>',
-    unsafe_allow_html=True,
-)
-if q.get("code"):
-    st.code(q["code"], language="python")
+def nxt():
+    if ss.lives <= 0:
+        ss.screen = "lose"
+    elif ss.qi + 1 >= len(ss.queues[ss.level]):
+        ss.score += 50
+        ss.cleared += 1
+        ss.screen = "win" if ss.level == len(LEVELS) - 1 else "module"
+    else:
+        ss.qi += 1
+        reset_lane()
 
-st.markdown(f'<div class="q-text">{html.escape(q["question"])}</div>', unsafe_allow_html=True)
 
-if idx not in st.session_state.answers:
-    choice = st.radio("Выбери ответ:", st.session_state.options[idx], index=None,
-                      key=f"choice_{idx}", label_visibility="collapsed")
-    if st.button("submit_answer()", disabled=choice is None):
-        ok = choice == q["correct"]
-        st.session_state.answers[idx] = {"answer": choice, "correct": ok}
+def next_level():
+    ss.level += 1
+    ss.qi = 0
+    reset_lane()
+    ss.screen = "play"
+
+
+def accuracy():
+    n = ss.correct + ss.wrong
+    return round(100 * ss.correct / n) if n else 0
+
+
+def stats():
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Верно", ss.correct)
+    c2.metric("Ошибки", ss.wrong)
+    c3.metric("Точность", f"{accuracy()}%")
+    c4, c5 = st.columns(2)
+    c4.metric("Score", ss.score)
+    c5.metric("Уровни", f"{ss.cleared}/{len(LEVELS)}")
+    rows = [{"Уровень": LEVEL_NAMES[i], "Верно": ss.per_level[i], "Всего": len(LEVELS[i][1])} for i in range(len(LEVELS))]
+    st.table(pd.DataFrame(rows).set_index("Уровень"))
+
+
+# ====================== ЭКРАНЫ ======================
+def hud():
+    hearts = "❤️" * ss.lives + "🖤" * (3 - ss.lives)
+    speed = 80 + ss.level * 40 + ss.streak * 10
+    st.markdown(
+        f'<div class="hud"><span class="t">🏎️ DATA RACE</span><span class="m">{LEVEL_NAMES[ss.level]}</span>'
+        f'<span class="s">SCORE: {ss.score}</span><span>{hearts}</span><span class="m">⚡ {speed} км/ч</span></div>',
+        unsafe_allow_html=True)
+
+
+def track(q):
+    gates = ""
+    for i, opt in enumerate(q["opts"]):
+        cls, icon = "", f"<b>{LETTERS[i]}</b>"
+        if ss.answered:
+            if i == q["ans"]:
+                cls, icon = " good", "<b>✅</b>"
+            elif i == ss.picked:
+                cls, icon = " bad", "<b>💥</b>"
+            else:
+                cls, icon = " dim", "<b>🚧</b>"
+        gates += f'<div class="gate{cls}">{icon}<span>{html.escape(opt)}</span></div>'
+    if ss.answered:
+        ok = ss.picked == q["ans"]
+        car_cls = "car ok" if ok else "car bad"
+        flash = f'<div class="flash {"g" if ok else "r"}"></div>'
+    else:
+        car_cls = "car move" if ss.prev_lane != ss.lane else "car"
+        flash = ""
+    stop = " stop" if ss.answered and ss.picked != q["ans"] else ""
+    st.markdown(
+        f'<div class="track{stop}"><div class="ln" style="left:33.33%"></div><div class="ln" style="left:66.66%"></div>'
+        f'<div class="gates">{gates}</div>'
+        f'<div class="{car_cls}" style="--from:{LANE_X[ss.prev_lane]};--to:{LANE_X[ss.lane]}"><span>🚗</span></div>{flash}</div>',
+        unsafe_allow_html=True)
+    n = len(ss.queues[ss.level])
+    pct = int(100 * (ss.qi + (1 if ss.answered else 0)) / n)
+    st.markdown(f'<div class="prog"><div style="width:{pct}%"></div><span>🏁</span></div>', unsafe_allow_html=True)
+
+
+def screen_intro():
+    st.markdown(
+        '<div class="big" style="color:var(--cyan);text-shadow:0 0 18px rgba(34,230,255,.6)">DATA RACE</div>'
+        '<div class="big" style="font-size:20px;color:var(--pink)">СПАСИ СИСТЕМУ</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="card"><span class="tag">СЮЖЕТ</span>'
+        '<p>Аналитический центр <b>DATA LAB</b> вышел из строя. Система автоматически заблокировала главный сервер.</p>'
+        '<p>Единственный способ восстановить систему — пройти трассу <b>DATA RACE</b> и восстановить все модули.</p></div>'
+        '<div class="card"><span class="tag">КАК ИГРАТЬ</span>'
+        '<p>⬅️ ➡️ — выбери дорожку с правильным ответом, ⬆️ — газ! Неверная дорожка — авария и минус ❤️.</p>'
+        f'<p class="muted">3 уровня · {TOTAL} вопросов · 3 жизни · +100 очков за верный ответ</p></div>',
+        unsafe_allow_html=True)
+    st.button("🚀 СТАРТ", type="primary", on_click=start, key="start")
+
+
+def screen_play():
+    q = cur()
+    hud()
+    track(q)
+    n = len(ss.queues[ss.level])
+    st.markdown(f'<div class="card"><span class="tag">ВОПРОС {ss.qi + 1}/{n}</span>'
+                f'<div class="q">{html.escape(q["q"])}</div></div>', unsafe_allow_html=True)
+    code_src = q.get("code")
+    if code_src:
+        st.code(code_src, language="python")
+    if not ss.answered:
+        c1, c2, c3 = st.columns(3)
+        c1.button("⬅️", on_click=move, args=(-1,), key=f"l{ss.level}{ss.qi}{ss.lane}")
+        c2.button("⬆️ ГАЗ", type="primary", on_click=gas, key=f"g{ss.level}{ss.qi}{ss.lane}")
+        c3.button("➡️", on_click=move, args=(1,), key=f"r{ss.level}{ss.qi}{ss.lane}")
+        d1, d2, d3 = st.columns(3)
+        d2.button("⬇️ В центр", on_click=center, key=f"c{ss.level}{ss.qi}{ss.lane}")
+        st.caption(f"Выбрана дорожка: {LETTERS[ss.lane]}")
+    else:
+        ok = ss.picked == q["ans"]
         if ok:
-            st.session_state.score += 1
-        st.rerun()
-else:
-    res = st.session_state.answers[idx]
-    if res["correct"]:
-        st.markdown('<div class="fb ok"><b>✔ PASSED</b> — модуль восстановлен, ответ верный.</div>', unsafe_allow_html=True)
-    else:
-        st.markdown(f'<div class="fb bad"><b>✖ FAILED</b> — правильный ответ: <b>{html.escape(q["correct"])}</b></div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="fb tip"><b>// Почему:</b> {html.escape(q["why"])}</div>', unsafe_allow_html=True)
-
-    example_code, demo = FUNCS[q["fn"]]
-    with st.expander("👀 Пример из презентации и результат", expanded=True):
-        st.code(example_code, language="python")
-        st.caption("Так это выглядит на экране:")
-        demo()
-
-    last = idx == TOTAL - 1
-    if st.button("🏁 finish()" if last else "next_mission() →"):
-        if last:
-            st.session_state.finished = True
+            st.markdown(f'<div class="fb ok"><b>✅ ВЕРНО! +100</b><br>{html.escape(q["why"])}</div>', unsafe_allow_html=True)
         else:
-            st.session_state.mission += 1
-        st.rerun()
+            st.markdown(f'<div class="fb no"><b>💥 АВАРИЯ! −1 ❤️</b><br>Правильный ответ: '
+                        f'<b>{LETTERS[q["ans"]]} — {html.escape(q["opts"][q["ans"]])}</b><br>{html.escape(q["why"])}</div>',
+                        unsafe_allow_html=True)
+        if ss.lives <= 0:
+            label = "☠️ ДАЛЬШЕ"
+        elif ss.qi + 1 >= n:
+            label = "🏁 К ФИНИШУ УРОВНЯ"
+        else:
+            label = "➡️ СЛЕДУЮЩИЙ УЧАСТОК"
+        st.button(label, type="primary", on_click=nxt, key=f"n{ss.level}{ss.qi}")
 
-st.markdown('<p class="muted" style="text-align:center;margin-top:28px;">DATA LAB • Учебная игра по теме '
-            '«Деректерді, кестелерді және нәтижелерді көрсету»</p>', unsafe_allow_html=True)
+
+def screen_module():
+    st.markdown(f'<div class="big">MODULE RESTORED</div><p style="text-align:center" class="muted">'
+                f'{LEVEL_NAMES[ss.level]} пройден · бонус +50</p>', unsafe_allow_html=True)
+    st.balloons()
+    stats()
+    st.button("➡️ СЛЕДУЮЩИЙ УРОВЕНЬ", type="primary", on_click=next_level, key="nl")
+
+
+def screen_win():
+    st.balloons()
+    st.markdown(
+        f'<div class="box">╔══════
