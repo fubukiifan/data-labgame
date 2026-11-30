@@ -377,13 +377,48 @@ def screen_play():
     if code_src:
         st.code(code_src, language="python")
     if not ss.answered:
-        c1, c2, c3 = st.columns(3)
-        c1.button("◀", on_click=move, args=(-1,), key="btn_left")
-        c2.button("▲ ГАЗ", type="primary", on_click=gas, key="btn_gas")
-        c3.button("▶", on_click=move, args=(1,), key="btn_right")
-        d1, d2, d3 = st.columns(3)
-        d2.button("▼ В центр", on_click=center, key="btn_center")
-        st.caption(f"Выбрана дорожка: {LETTERS[ss.lane]}")
+    # Управление строго по трём дорожкам
+    c1, c2, c3 = st.columns(3, gap="small")
+
+    with c1:
+        st.button(
+            "◀",
+            on_click=move,
+            args=(-1,),
+            key="btn_left",
+            use_container_width=True
+        )
+
+    with c2:
+        st.button(
+            "▲ ГАЗ",
+            type="primary",
+            on_click=gas,
+            key="btn_gas",
+            use_container_width=True
+        )
+
+    with c3:
+        st.button(
+            "▶",
+            on_click=move,
+            args=(1,),
+            key="btn_right",
+            use_container_width=True
+        )
+
+    # Центральная кнопка под средней полосой
+    d1, d2, d3 = st.columns(3, gap="small")
+
+    with d2:
+        st.button(
+            "▼ В центр",
+            on_click=center,
+            key="btn_center",
+            use_container_width=True
+        )
+
+    st.caption(f"Выбрана дорожка: {LETTERS[ss.lane]}")
     else:
         ok = ss.picked == q["ans"]
         if ok:
