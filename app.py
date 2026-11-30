@@ -370,72 +370,93 @@ def screen_play():
     q = cur()
     hud()
     track(q)
+
     n = len(ss.queues[ss.level])
-    st.markdown(f'<div class="card"><span class="tag">ВОПРОС {ss.qi + 1}/{n}</span>'
-                f'<div class="q">{html.escape(q["q"])}</div></div>', unsafe_allow_html=True)
+
+    st.markdown(
+        f'<div class="card"><span class="tag">ВОПРОС {ss.qi + 1}/{n}</span>'
+        f'<div class="q">{html.escape(q["q"])}</div></div>',
+        unsafe_allow_html=True
+    )
+
     code_src = q.get("code")
+
     if code_src:
         st.code(code_src, language="python")
+
     if not ss.answered:
-    # Управление строго по трём дорожкам
-    c1, c2, c3 = st.columns(3, gap="small")
+        c1, c2, c3 = st.columns(3, gap="small")
 
-    with c1:
-        st.button(
-            "◀",
-            on_click=move,
-            args=(-1,),
-            key="btn_left",
-            use_container_width=True
-        )
+        with c1:
+            st.button(
+                "◀",
+                on_click=move,
+                args=(-1,),
+                key="btn_left",
+                use_container_width=True
+            )
 
-    with c2:
-        st.button(
-            "▲ ГАЗ",
-            type="primary",
-            on_click=gas,
-            key="btn_gas",
-            use_container_width=True
-        )
+        with c2:
+            st.button(
+                "▲ ГАЗ",
+                type="primary",
+                on_click=gas,
+                key="btn_gas",
+                use_container_width=True
+            )
 
-    with c3:
-        st.button(
-            "▶",
-            on_click=move,
-            args=(1,),
-            key="btn_right",
-            use_container_width=True
-        )
+        with c3:
+            st.button(
+                "▶",
+                on_click=move,
+                args=(1,),
+                key="btn_right",
+                use_container_width=True
+            )
 
-    # Центральная кнопка под средней полосой
-    d1, d2, d3 = st.columns(3, gap="small")
+        d1, d2, d3 = st.columns(3, gap="small")
 
-    with d2:
-        st.button(
-            "▼ В центр",
-            on_click=center,
-            key="btn_center",
-            use_container_width=True
-        )
+        with d2:
+            st.button(
+                "▼ В центр",
+                on_click=center,
+                key="btn_center",
+                use_container_width=True
+            )
 
-    st.caption(f"Выбрана дорожка: {LETTERS[ss.lane]}")
+        st.caption(f"Выбрана дорожка: {LETTERS[ss.lane]}")
+
     else:
         ok = ss.picked == q["ans"]
+
         if ok:
-            st.markdown(f'<div class="fb ok"><b>✅ ВЕРНО! +100</b><br>{html.escape(q["why"])}</div>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="fb ok"><b>✅ ВЕРНО! +100</b><br>'
+                f'{html.escape(q["why"])}</div>',
+                unsafe_allow_html=True
+            )
         else:
-            st.markdown(f'<div class="fb no"><b>💥 АВАРИЯ! −1 ❤️</b><br>Правильный ответ: '
-                        f'<b>{LETTERS[q["ans"]]} — {html.escape(q["opts"][q["ans"]])}</b><br>{html.escape(q["why"])}</div>',
-                        unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="fb no"><b>💥 АВАРИЯ! −1 ❤️</b><br>'
+                f'Правильный ответ: '
+                f'<b>{LETTERS[q["ans"]]} — {html.escape(q["opts"][q["ans"]])}</b><br>'
+                f'{html.escape(q["why"])}</div>',
+                unsafe_allow_html=True
+            )
+
         if ss.lives <= 0:
             label = "☠️ ДАЛЬШЕ"
         elif ss.qi + 1 >= n:
             label = "🏁 К ФИНИШУ УРОВНЯ"
         else:
             label = "➡️ СЛЕДУЮЩИЙ УЧАСТОК"
-        st.button(label, type="primary", on_click=nxt, key="btn_next")
 
-
+        st.button(
+            label,
+            type="primary",
+            on_click=nxt,
+            key="btn_next"
+        )
 def screen_module():
     st.markdown(f'<div class="big">MODULE RESTORED</div><p style="text-align:center" class="muted">'
                 f'{LEVEL_NAMES[ss.level]} пройден · бонус +50</p>', unsafe_allow_html=True)
