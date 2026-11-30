@@ -44,14 +44,28 @@ header[data-testid="stHeader"] { background:transparent; }
 .gates { position:absolute; top:0; left:0; right:0; display:flex; height:92px; }
 .gate { flex:1; margin:6px 5px; border-radius:10px; padding:4px; text-align:center; display:flex; flex-direction:column;
   justify-content:center; align-items:center; background:rgba(16,24,38,.92); border:2px solid var(--cyan);
-  font:600 12px/1.25 'JetBrains Mono',monospace; word-break:break-word; animation:glow 1.8s infinite; }
+  font:600 12px/1.25 'JetBrains Mono',monospace; word-break:break-word; box-shadow:0 0 12px rgba(34,230,255,.45); }
 .gate b { font-size:20px; color:var(--yellow); }
-.gate.good { border-color:var(--green); background:rgba(20,80,45,.9); animation:none; }
-.gate.bad { border-color:var(--red); background:rgba(90,20,30,.9); animation:none; }
-.gate.dim { border-color:#44506a; opacity:.6; animation:none; }
-.car { position:absolute; bottom:10px; width:60px; text-align:center; font-size:42px; line-height:1;
-  transform:translateX(-50%); left:var(--to); }
-.car span { display:inline-block; transform:rotate(90deg); filter:drop-shadow(0 0 8px var(--cyan)); }
+.gate.good { border-color:var(--green); background:rgba(20,80,45,.9); box-shadow:0 0 16px var(--green); }
+.gate.bad { border-color:var(--red); background:rgba(90,20,30,.9); box-shadow:0 0 16px var(--red); }
+.gate.dim { border-color:#44506a; opacity:.6; box-shadow:none; }
+.car { position:absolute; bottom:10px; width:50px; height:74px; left:var(--to); transform:translateX(-50%); will-change:transform,left; }
+.cb { position:absolute; inset:6px 8px 12px; border-radius:15px 15px 9px 9px; background:linear-gradient(90deg,#0a7cff,#22e6ff 50%,#0a7cff);
+  box-shadow:0 0 16px var(--cyan), inset 0 -6px 8px rgba(0,0,0,.35); }
+.cb i { position:absolute; display:block; }
+.ws { left:5px; right:5px; top:15px; height:14px; border-radius:7px 7px 3px 3px; background:linear-gradient(#07101c,#16365a); }
+.rw { left:6px; right:6px; bottom:7px; height:9px; border-radius:3px 3px 6px 6px; background:#07101c; }
+.sp { left:50%; width:5px; margin-left:-2.5px; top:30px; bottom:18px; background:var(--pink); border-radius:3px; box-shadow:0 0 6px var(--pink); }
+.hl { top:2px; width:7px; height:5px; border-radius:3px; background:var(--yellow); box-shadow:0 -6px 14px 3px rgba(255,210,63,.85); }
+.hl.a { left:3px; } .hl.b { right:3px; }
+.wh { position:absolute; width:7px; height:17px; border-radius:3px; background:#05080f; border:1px solid #3a4a66; }
+.wh.l { left:2px; } .wh.r { right:2px; } .wh.f { top:12px; } .wh.k { bottom:14px; }
+.fl { position:absolute; left:50%; bottom:-2px; width:12px; height:16px; margin-left:-6px; border-radius:50% 50% 60% 60%;
+  background:linear-gradient(#ffd23f,#ff3df2,transparent); animation:flick .12s infinite alternate; }
+@keyframes flick { from {transform:scaleY(.7);} to {transform:scaleY(1.2);} }
+.car.bad .cb { background:linear-gradient(90deg,#b3122a,#ff6b6b 50%,#b3122a); box-shadow:0 0 18px var(--red); }
+.car.bad .fl { display:none; }
+.car.bad::after { content:"💥"; position:absolute; top:-24px; left:50%; transform:translateX(-50%); font-size:30px; }
 .car.move { animation:slide .35s ease; }
 .car.ok { animation:drive 1s ease-in forwards; }
 .car.bad { animation:hit .9s ease-in forwards; }
@@ -78,11 +92,21 @@ header[data-testid="stHeader"] { background:transparent; }
   font:700 18px/1.8 'JetBrains Mono',monospace; background:rgba(10,30,20,.7); margin:10px 0; }
 .box.red { border-color:var(--red); background:rgba(40,10,14,.7); }
 
-div.stButton > button { width:100%; min-height:52px; border-radius:12px; border:2px solid var(--cyan);
-  background:#0b1424; color:var(--text); font:800 18px 'JetBrains Mono',monospace; transition:all .12s; }
+div.stButton > button { width:100%; min-height:58px; border-radius:14px; border:2px solid var(--cyan); touch-action:manipulation;
+  background:linear-gradient(180deg,#16304f,#0b1424); color:var(--text); font:800 18px 'JetBrains Mono',monospace;
+  box-shadow:0 4px 0 #061018, 0 0 14px rgba(34,230,255,.35); transition:transform .08s, box-shadow .08s, background .12s; }
+div.stButton > button:active { transform:translateY(3px); box-shadow:0 1px 0 #061018, 0 0 8px rgba(34,230,255,.5); }
+.st-key-btn_gas button { min-height:68px; border-color:var(--green); background:linear-gradient(180deg,#19c35e,#0b6b34);
+  box-shadow:0 4px 0 #05361a, 0 0 20px rgba(57,255,136,.55); }
+.st-key-btn_gas button p { font-size:19px !important; }
+.st-key-btn_left button, .st-key-btn_right button { min-height:68px; border-color:var(--pink);
+  background:linear-gradient(180deg,#3a1650,#170a26); box-shadow:0 4px 0 #0c0415, 0 0 16px rgba(255,61,242,.45); }
+.st-key-btn_center button { min-height:44px; border-color:var(--yellow); box-shadow:0 3px 0 #2a2008, 0 0 10px rgba(255,210,63,.35); }
+.st-key-btn_center button p { font-size:13px !important; }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
 div.stButton > button p { color:var(--text) !important; font:800 16px 'JetBrains Mono',monospace; }
 div.stButton > button:hover { background:#12304a; border-color:var(--green); transform:translateY(-1px); }
-div.stButton > button[kind="primary"] { background:#0f7a3c; border-color:var(--green); }
+div.stButton > button[kind="primary"] { background:linear-gradient(180deg,#19c35e,#0b6b34); border-color:var(--green); box-shadow:0 4px 0 #05361a, 0 0 18px rgba(57,255,136,.45); }
 [data-testid="stMetric"] { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
 [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p { color:var(--muted) !important; }
 [data-testid="stMetricValue"], [data-testid="stMetricValue"] div { color:var(--text) !important; font-family:'JetBrains Mono',monospace; font-weight:800; }
@@ -172,6 +196,9 @@ LEVELS = [
 ]
 LEVEL_NAMES = [n for n, _ in LEVELS]
 TOTAL = sum(len(qs) for _, qs in LEVELS)
+CAR = ('<div class="cb"><i class="ws"></i><i class="sp"></i><i class="rw"></i><i class="hl a"></i><i class="hl b"></i></div>'
+       '<span class="wh l f"></span><span class="wh r f"></span><span class="wh l k"></span><span class="wh r k"></span>'
+       '<span class="fl"></span>')
 LANE_X = ["16.67%", "50%", "83.33%"]
 LETTERS = "ABC"
 
@@ -313,7 +340,7 @@ def track(q):
     st.markdown(
         f'<div class="track{stop}"><div class="ln" style="left:33.33%"></div><div class="ln" style="left:66.66%"></div>'
         f'<div class="gates">{gates}</div>'
-        f'<div class="{car_cls}" style="--from:{LANE_X[ss.prev_lane]};--to:{LANE_X[ss.lane]}"><span>🚗</span></div>{flash}</div>',
+        f'<div class="{car_cls}" style="--from:{LANE_X[ss.prev_lane]};--to:{LANE_X[ss.lane]}">{CAR}</div>{flash}</div>',
         unsafe_allow_html=True)
     n = len(ss.queues[ss.level])
     pct = int(100 * (ss.qi + (1 if ss.answered else 0)) / n)
@@ -347,11 +374,11 @@ def screen_play():
         st.code(code_src, language="python")
     if not ss.answered:
         c1, c2, c3 = st.columns(3)
-        c1.button("⬅️", on_click=move, args=(-1,), key=f"l{ss.level}{ss.qi}{ss.lane}")
-        c2.button("⬆️ ГАЗ", type="primary", on_click=gas, key=f"g{ss.level}{ss.qi}{ss.lane}")
-        c3.button("➡️", on_click=move, args=(1,), key=f"r{ss.level}{ss.qi}{ss.lane}")
+        c1.button("◀", on_click=move, args=(-1,), key="btn_left")
+        c2.button("▲ ГАЗ", type="primary", on_click=gas, key="btn_gas")
+        c3.button("▶", on_click=move, args=(1,), key="btn_right")
         d1, d2, d3 = st.columns(3)
-        d2.button("⬇️ В центр", on_click=center, key=f"c{ss.level}{ss.qi}{ss.lane}")
+        d2.button("▼ В центр", on_click=center, key="btn_center")
         st.caption(f"Выбрана дорожка: {LETTERS[ss.lane]}")
     else:
         ok = ss.picked == q["ans"]
@@ -367,7 +394,7 @@ def screen_play():
             label = "🏁 К ФИНИШУ УРОВНЯ"
         else:
             label = "➡️ СЛЕДУЮЩИЙ УЧАСТОК"
-        st.button(label, type="primary", on_click=nxt, key=f"n{ss.level}{ss.qi}")
+        st.button(label, type="primary", on_click=nxt, key="btn_next")
 
 
 def screen_module():
