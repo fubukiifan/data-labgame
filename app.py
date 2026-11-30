@@ -381,4 +381,19 @@ def screen_module():
 def screen_win():
     st.balloons()
     st.markdown(
-        '<div class="box">SYSTEM R
+        '<div class="box">SYSTEM RESTORED<br>DATA RACE COMPLETE<br><br>'
+        + f'SCORE: {ss.score}<br>ACCURACY: {accuracy()}%</div>', unsafe_allow_html=True)
+    stats()
+    st.button("🔁 Играть заново", type="primary", on_click=start, key="again")
+
+
+def screen_lose():
+    st.markdown(
+        f'<div class="big red">SYSTEM FAILURE</div><div class="box red">ЖИЗНИ ЗАКОНЧИЛИСЬ<br>'
+        f'SCORE: {ss.score}<br>ACCURACY: {accuracy()}%</div>', unsafe_allow_html=True)
+    stats()
+    st.button("🔁 Играть заново", type="primary", on_click=start, key="again")
+
+
+{"intro": screen_intro, "play": screen_play, "module": screen_module,
+ "win": screen_win, "lose": screen_lose}[ss.screen]()
